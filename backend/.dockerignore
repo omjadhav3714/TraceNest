@@ -1,0 +1,15 @@
+
+target/
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+
+.env
+.env.*
+!.env.example
+
+*.log
+backend.zip
+HELP.md
