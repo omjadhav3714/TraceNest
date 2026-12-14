@@ -52,7 +52,7 @@ The project focuses on backend engineering concepts such as scheduled monitoring
 | Category | Technology |
 |---|---|
 | Language | Java 17 |
-| Backend Framework | Spring Boot |
+| Backend Framework | Spring Boot 4.2.0 |
 | Security | Spring Security |
 | Authentication | JWT |
 | Database | PostgreSQL |
@@ -62,6 +62,9 @@ The project focuses on backend engineering concepts such as scheduled monitoring
 | Build Tool | Maven |
 | Containerization | Docker |
 | Orchestration | Docker Compose |
+| Backend Hosting | Render |
+| Managed Database Hosting | Neon PostgreSQL |
+| Source Control | Git / GitHub |
 
 ## Architecture
 
@@ -75,6 +78,8 @@ TraceNest follows a layered backend architecture:
 - **Security Layer:** Handles authentication and authorization.
 - **Configuration Layer:** Centralizes application configuration.
 - **Scheduler Layer:** Executes periodic API monitoring tasks.
+
+The backend currently follows a modular monolith architecture. Feature responsibilities are separated into packages while running as one Spring Boot application.
 
 ## Project Structure
 
@@ -165,6 +170,75 @@ Readiness endpoint:
 http://localhost:8080/actuator/health/readiness
 ```
 
+## Production Deployment
+
+TraceNest is deployed using free-tier cloud infrastructure.
+
+### Deployment Architecture
+
+| Component | Platform | Responsibility |
+|---|---|---|
+| Backend application | Render | Hosts the Spring Boot Docker application |
+| Database | Neon PostgreSQL | Managed cloud PostgreSQL database |
+| Database migrations | Flyway | Initializes and manages database schema |
+| Containerization | Docker | Packages the backend application |
+| Source control | GitHub | Stores source code and integrates with Render deployment |
+
+### Live Backend
+
+**Production URL:** https://tracenest.onrender.com
+
+**Health endpoint:** https://tracenest.onrender.com/actuator/health
+
+### Production Environment Configuration
+
+The application runs with the Spring Boot `prod` profile.
+
+Production environment variables are configured through the Render dashboard rather than committed to the repository.
+
+| Environment Variable | Purpose |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | Activates the production profile |
+| `DB_URL` | Neon PostgreSQL JDBC connection URL |
+| `DB_USERNAME` | Database username |
+| `DB_PASSWORD` | Database password |
+| `JWT_SECRET` | JWT signing secret |
+| `JWT_EXPIRATION_MS` | JWT expiration duration |
+| `WEBHOOK_BASE_URL` | Public webhook receiver base URL |
+
+**Security:** Production credentials and signing secrets are kept outside the Git repository. Never commit real `.env` files or expose database credentials.
+
+### Database Configuration
+
+- PostgreSQL is hosted on Neon.
+- Flyway manages database schema migrations.
+- The initial database schema is defined in `V1__initial_schema.sql`.
+- Hibernate uses `ddl-auto=validate` to validate the database schema instead of automatically modifying it.
+- Database credentials are supplied through environment variables.
+- The production database was successfully initialized with all 12 application tables and the Flyway schema history table.
+
+### Deployment Workflow
+
+1. Development changes are committed and pushed to the GitHub `main` branch.
+2. Render detects repository changes.
+3. Render builds the backend Docker image.
+4. The application starts using the production Spring profile.
+5. Flyway checks and applies pending database migrations.
+6. Hibernate validates the database schema.
+7. The application starts and becomes accessible through its public Render URL.
+
+### Free-Tier Limitations
+
+The current deployment uses free-tier services for portfolio demonstration purposes.
+
+- Render Free services can spin down after inactivity.
+- The first request after a spin-down may take longer while the application starts.
+- Scheduled API monitoring is not guaranteed to execute continuously while the backend is asleep.
+- Free-tier compute resources may affect performance.
+- Neon Free has storage and usage limits.
+
+This deployment demonstrates cloud hosting, Docker-based deployment, managed database integration, and backend application configuration. It is not intended to guarantee uninterrupted monitoring or enterprise-level availability.
+
 ## API Documentation
 
 When running with the default local profile:
@@ -213,11 +287,25 @@ This project demonstrates practical backend engineering concepts:
 - HTTP client execution and request validation.
 - Event inspection and replay.
 - Containerized application deployment.
+- Cloud database integration.
+- Environment-based configuration and secret management.
 - Operational health checks and readiness probes.
 
 ## Project Status
 
-The backend implementation and local Docker-based setup are in place. Production deployment preparation is ongoing.
+**Backend implementation and production deployment completed.**
+
+- Spring Boot backend successfully deployed on Render.
+- Neon PostgreSQL successfully connected.
+- Docker-based application deployment configured.
+- Flyway database migration executed successfully.
+- All 13 database tables verified in the production database.
+- Hibernate schema validation successful.
+- Production registration and login APIs verified.
+- JWT authentication and protected API access verified.
+- Production Swagger and OpenAPI endpoints disabled.
+
+The current deployment is intended for portfolio demonstration and experimentation within free-tier resource limits.
 
 ## Author
 
