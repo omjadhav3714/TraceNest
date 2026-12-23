@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+import com.tracenest.backend.dto.ApiMonitorResponse;
+
 @Service
 public class ApiMonitorService {
 
@@ -50,29 +52,45 @@ public class ApiMonitorService {
     }
 
     @Transactional
-    public ApiMonitor create(ApiMonitorRequest request) {
+public ApiMonitorResponse create(ApiMonitorRequest request) {
 
-        urlSafetyValidator.validate(request.getUrl());
+    urlSafetyValidator.validate(request.getUrl());
 
-        ApiMonitor monitor = new ApiMonitor();
+    ApiMonitor monitor = new ApiMonitor();
 
-        monitor.setName(request.getName());
-        monitor.setUrl(request.getUrl());
-        monitor.setMethod(request.getMethod());
-        monitor.setIntervalSeconds(request.getIntervalSeconds());
-        monitor.setStatus("UNKNOWN");
-        monitor.setOwner(getCurrentUser());
+    monitor.setName(request.getName());
+    monitor.setUrl(request.getUrl());
+    monitor.setMethod(request.getMethod());
+    monitor.setIntervalSeconds(request.getIntervalSeconds());
+    monitor.setStatus("UNKNOWN");
+    monitor.setOwner(getCurrentUser());
 
-        return repository.save(monitor);
-    }
+    return toResponse(repository.save(monitor));
+}
+
+    private ApiMonitorResponse toResponse(ApiMonitor monitor) {
+    return new ApiMonitorResponse(
+            monitor.getId(),
+            monitor.getName(),
+            monitor.getUrl(),
+            monitor.getMethod(),
+            monitor.getIntervalSeconds(),
+            monitor.getStatus(),
+            monitor.getCreatedAt(),
+            monitor.getUpdatedAt()
+    );
+}
 
     @Transactional(readOnly = true)
-    public List<ApiMonitor> getAll() {
+public List<ApiMonitorResponse> getAll() {
 
-        return repository.findAllByOwner_IdOrderByCreatedAtDesc(
-                getCurrentUserId()
-        );
-    }
+    return repository.findAllByOwner_IdOrderByCreatedAtDesc(
+                    getCurrentUserId()
+            )
+            .stream()
+            .map(this::toResponse)
+            .toList();
+}
 
     @Transactional(readOnly = true)
     public ApiMonitor getById(UUID id) {
@@ -87,20 +105,20 @@ public class ApiMonitorService {
                         ));
     }
 
-    @Transactional
-    public ApiMonitor update(UUID id, ApiMonitorRequest request) {
+@Transactional
+public ApiMonitorResponse update(UUID id, ApiMonitorRequest request) {
 
-        urlSafetyValidator.validate(request.getUrl());
+    urlSafetyValidator.validate(request.getUrl());
 
-        ApiMonitor existing = getById(id);
+    ApiMonitor existing = getById(id);
 
-        existing.setName(request.getName());
-        existing.setUrl(request.getUrl());
-        existing.setMethod(request.getMethod());
-        existing.setIntervalSeconds(request.getIntervalSeconds());
+    existing.setName(request.getName());
+    existing.setUrl(request.getUrl());
+    existing.setMethod(request.getMethod());
+    existing.setIntervalSeconds(request.getIntervalSeconds());
 
-        return repository.save(existing);
-    }
+    return toResponse(repository.save(existing));
+}
 
     @Transactional
     public void delete(UUID id) {

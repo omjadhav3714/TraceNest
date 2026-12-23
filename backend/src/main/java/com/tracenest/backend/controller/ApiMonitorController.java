@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+import com.tracenest.backend.dto.ApiMonitorResponse;
+
 @RestController
 @RequestMapping("/api/monitors")
 public class ApiMonitorController {
@@ -23,29 +25,28 @@ public class ApiMonitorController {
         this.service = service;
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiMonitor create(
-            @Valid @RequestBody ApiMonitorRequest request) {
-        return service.create(request);
-    }
+@PostMapping
+@ResponseStatus(HttpStatus.CREATED)
+public ApiMonitorResponse create(
+        @Valid @RequestBody ApiMonitorRequest request) {
+    return service.create(request);
+}
 
-    @GetMapping
-    public List<ApiMonitor> getAll() {
-        return service.getAll();
-    }
-
+@GetMapping
+public List<ApiMonitorResponse> getAll() {
+    return service.getAll();
+}
     @GetMapping("/{id}")
     public ApiMonitor getById(@PathVariable UUID id) {
         return service.getById(id);
     }
 
-    @PutMapping("/{id}")
-    public ApiMonitor update(
-            @PathVariable UUID id,
-            @Valid @RequestBody ApiMonitorRequest request) {
-        return service.update(id, request);
-    }
+@PutMapping("/{id}")
+public ApiMonitorResponse update(
+        @PathVariable UUID id,
+        @Valid @RequestBody ApiMonitorRequest request) {
+    return service.update(id, request);
+}
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
