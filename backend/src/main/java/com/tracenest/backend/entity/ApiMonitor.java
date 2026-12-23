@@ -8,6 +8,7 @@ import java.util.UUID;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.FetchType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "api_monitors")
@@ -36,6 +37,7 @@ public class ApiMonitor {
 @JoinColumn(name = "user_id", nullable = false)
 private UserAccount owner;
 
+@JsonIgnore
 public UserAccount getOwner() {
     return owner;
 }

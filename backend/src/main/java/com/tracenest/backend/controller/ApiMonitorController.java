@@ -36,10 +36,12 @@ public ApiMonitorResponse create(
 public List<ApiMonitorResponse> getAll() {
     return service.getAll();
 }
-    @GetMapping("/{id}")
-    public ApiMonitor getById(@PathVariable UUID id) {
-        return service.getById(id);
-    }
+
+@GetMapping("/{id}")
+public ApiMonitorResponse getById(@PathVariable UUID id) {
+    return service.getByIdResponse(id);
+}
+    
 
 @PutMapping("/{id}")
 public ApiMonitorResponse update(

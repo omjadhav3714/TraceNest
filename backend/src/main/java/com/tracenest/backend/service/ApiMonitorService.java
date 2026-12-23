@@ -51,6 +51,10 @@ public class ApiMonitorService {
                         new ResourceNotFoundException("User not found"));
     }
 
+    public ApiMonitorResponse getByIdResponse(UUID id) {
+    return toResponse(getById(id));
+}
+
     @Transactional
 public ApiMonitorResponse create(ApiMonitorRequest request) {
 
